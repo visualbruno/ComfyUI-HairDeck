@@ -48,7 +48,7 @@ with 1.0.0 load correctly. In a workflow saved with 1.0.1, re-add those two node
 | `load_colors` | on | Loads the color model. Off: one hair color for the whole hairstyle. |
 | `auto_download` | on | Fetches missing weights into `models/hairdeck` (see [Weights](#weights)). |
 | `copy_from_workspace` | – | An existing HairDeck workspace (the folder holding `ckpt/`, `data/`, `third_party/`) to copy missing files from instead of downloading them. |
-| `gated_source` | huggingface | Where SAM 3 and DINOv3 come from: `huggingface` or `modelscope`. Both are checked against the same sha256. |
+| `gated_source` | huggingface | Where SAM 3 and DINOv3 come from: `huggingface` (ungated copies, see [Weights](#weights)) or `modelscope`. Both are checked against the same sha256. |
 
 ### Generate Hair
 
@@ -185,13 +185,14 @@ environment variable is set). The files come from HairDeck's own downloader, eac
 | Item | Size | Source |
 | --- | --- | --- |
 | HairDeck checkpoints and data (including the color model) | 2.2 GB | [hyz317/HairDeck](https://huggingface.co/hyz317/HairDeck) |
-| SAM 3 | 3.3 GB | [facebook/sam3](https://huggingface.co/facebook/sam3) (gated) |
-| DINOv3 ViT-L/16 | 1.2 GB | [facebook/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) (gated) |
+| SAM 3 | 3.3 GB | [visualbruno/sam3](https://huggingface.co/visualbruno/sam3), a copy of the gated [facebook/sam3](https://huggingface.co/facebook/sam3) |
+| DINOv3 ViT-L/16 | 1.2 GB | [visualbruno/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/visualbruno/dinov3-vitl16-pretrain-lvd1689m), a copy of the gated [facebook/dinov3-vitl16-pretrain-lvd1689m](https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m) |
 | BiRefNet-matting | 0.85 GB | [ZhengPeng7/BiRefNet-matting](https://huggingface.co/ZhengPeng7/BiRefNet-matting) |
 | SAM 3 and DINOv3 code | 0.1 GB | GitHub, at pinned commits |
 
-SAM 3 and DINOv3 are gated. Accept their licences on Hugging Face and log in (`hf auth login`) before the first
-run, or set `gated_source` to `modelscope`. If you already ran HairDeck on its own, set `copy_from_workspace` to
+SAM 3 and DINOv3 come from ungated copies with the same sha256 as the gated originals, so no Hugging Face login
+is needed. Set `gated_source` to `modelscope` to fetch them from ModelScope instead. Their use stays under the SAM
+License and the DINOv3 License. If you already ran HairDeck on its own, set `copy_from_workspace` to
 that workspace instead of downloading again.
 
 ## Installation

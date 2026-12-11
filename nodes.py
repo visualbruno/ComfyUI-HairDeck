@@ -122,8 +122,7 @@ class HairDeckModelLoader:
                     "tooltip": "Load the chain DiT, which generates the spring bones. Needed for rigging and VRM."}),
                 "auto_download": ("BOOLEAN", {
                     "default": True,
-                    "tooltip": "Fetch missing weights (~8 GB) into models/hairdeck. SAM 3 and DINOv3 are gated on "
-                               "Hugging Face: accept their licences and log in first."}),
+                    "tooltip": "Fetch missing weights (~8 GB) into models/hairdeck."}),
             },
             "optional": {
                 "copy_from_workspace": ("STRING", {
@@ -132,7 +131,9 @@ class HairDeckModelLoader:
                                "missing files from instead of downloading them."}),
                 "gated_source": (["huggingface", "modelscope"], {
                     "default": "huggingface",
-                    "tooltip": "Where SAM 3 and DINOv3 come from. Both are checked against the same sha256."}),
+                    "tooltip": "Where SAM 3 and DINOv3 come from: ungated Hugging Face copies (visualbruno/sam3, "
+                               "visualbruno/dinov3-vitl16-pretrain-lvd1689m) or ModelScope. Both are checked against "
+                               "the same sha256."}),
                 # Widgets added after the first release go last: saved workflows store widget values by position.
                 "load_colors": ("BOOLEAN", {
                     "default": True,

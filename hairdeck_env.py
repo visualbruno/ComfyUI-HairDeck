@@ -93,10 +93,24 @@ def missing_items() -> list[str]:
     return out
 
 
+# gated_source "huggingface" takes SAM 3 and DINOv3 from ungated copies of the gated facebook repositories. The vendored
+# downloader stays unmodified: it runs with those two repositories swapped and still checks the files against its sha256.
+FROM_HF_COPIES = """
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("download_weights", sys.argv.pop(1))
+dw = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(dw)
+dw.SAM3 = ("visualbruno/sam3",) + dw.SAM3[1:]
+dw.DINOV3 = ("visualbruno/dinov3-vitl16-pretrain-lvd1689m", None) + dw.DINOV3[2:]
+dw.main()
+"""
+
+
 def download(items, source: str = "", gated_source: str = "huggingface") -> None:
     """Run HairDeck's downloader for the items: from Hugging Face, or copied from the workspace `source`."""
-    cmd = [sys.executable, str(VENDOR / "scripts" / "setup" / "download_weights.py"),
-           "--root", str(workspace()), "--only", *items, "--gated-source", gated_source]
+    cmd = [sys.executable] + (["-c", FROM_HF_COPIES] if gated_source == "huggingface" else []) + [
+        str(VENDOR / "scripts" / "setup" / "download_weights.py"),
+        "--root", str(workspace()), "--only", *items, "--gated-source", gated_source]
     if source:
         cmd += ["--from", source]
     print(f"[HairDeck] fetching {', '.join(items)} into {workspace()}"
@@ -104,10 +118,8 @@ def download(items, source: str = "", gated_source: str = "huggingface") -> None
     env = dict(os.environ, PYTHONUTF8="1")
     r = subprocess.run(cmd, env=env, cwd=str(VENDOR))
     if r.returncode != 0:
-        raise RuntimeError(
-            f"[HairDeck] downloading {', '.join(items)} failed (see the console). SAM 3 and DINOv3 are gated: accept "
-            "their licences on huggingface.co/facebook/sam3 and huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m "
-            "and log in with `hf auth login`, or set gated_source to modelscope.")
+        raise RuntimeError(f"[HairDeck] downloading {', '.join(items)} failed (see the console). If SAM 3 or DINOv3 "
+                           "failed, try the other gated_source.")
 
 
 def ensure_weights(auto_download: bool, source: str = "", gated_source: str = "huggingface") -> Path:
